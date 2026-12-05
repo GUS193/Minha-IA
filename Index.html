@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA AI</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+background:#090b14;
+color:white;
+font-family:Arial,sans-serif;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.app{
+width:100%;
+max-width:850px;
+height:95vh;
+background:#111522;
+border:1px solid #252c40;
+border-radius:18px;
+display:flex;
+flex-direction:column;
+overflow:hidden;
+}
+
+header{
+padding:20px;
+background:#171d2d;
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:1px solid #252c40;
+}
+
+.logo{font-size:22px;font-weight:bold;color:#8b7cff}
+.status{color:#5ce6a0;font-size:12px}
+
+#chat{
+flex:1;
+padding:20px;
+overflow-y:auto;
+display:flex;
+flex-direction:column;
+gap:15px;
+}
+
+.message{
+max-width:85%;
+padding:13px 16px;
+border-radius:14px;
+line-height:1.5;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+}
+
+.bot{background:#20283b;align-self:flex-start}
+.user{background:#6555d9;align-self:flex-end}
+
+.welcome{text-align:center;margin:auto;color:#aeb6ca}
+.welcome h2{color:white;margin-bottom:10px}
+
+footer{
+padding:15px;
+background:#171d2d;
+display:flex;
+gap:10px;
+}
+
+input{
+flex:1;
+min-width:0;
+background:#252d40;
+border:none;
+outline:none;
+padding:15px;
+border-radius:10px;
+color:white;
+font-size:15px;
+}
+
+button{
+border:none;
+padding:12px 18px;
+border-radius:10px;
+background:#7565ef;
+color:white;
+cursor:pointer;
+font-weight:bold;
+}
+
+button:hover{background:#8b7cff}
+.clear{background:#30394e;font-size:12px}
+
+@media(max-width:500px){
+.app{height:100vh;border-radius:0}
+.message{max-width:90%}
+header{padding:16px}
+button{padding:12px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+<div class="logo">✦ NOVA AI</div>
+<div>
+<span class="status">● ONLINE</span>
+<button class="clear" onclick="clearChat()">Limpar</button>
+</div>
+</header>
+
+<div id="chat">
+<div class="welcome">
+<h2>Olá! Eu sou a NOVA AI.</h2>
+<p>Seu espaço para aprender e conversar.</p>
+</div>
+</div>
+
+<footer>
+<input id="input" type="text" placeholder="Pergunte alguma coisa..." autocomplete="off">
+<button onclick="sendMessage()">Enviar</button>
+</footer>
+
+</div>
+
+<script>
+
+const chat=document.getElementById("chat");
+const input=document.getElementById("input");
+
+function addMessage(text,type){
+const message=document.createElement("div");
+message.className="message "+type;
+message.textContent=text;
+chat.appendChild(message);
+chat.scrollTop=chat.scrollHeight;
+}
+
+function normalize(text){
+return text.toLowerCase()
+.normalize("NFD")
+.replace(/[\u0300-\u036f]/g,"")
+.trim();
+}
+
+function getResponse(text){
+
+const msg=normalize(text);
+
+// CUMPRIMENTOS
+
+if(/\b(oi|ola|opa|eai|bom dia|boa tarde|boa noite)\b/.test(msg)){
+return "Olá! Eu sou a NOVA AI. Estou pronta para conversar e ajudar você!";
+}
+
+if(msg.includes("tudo bem")){
+return "Estou funcionando perfeitamente! E você, como está?";
+}
+
+if(msg.includes("seu nome")||msg.includes("quem e voce")){
+return "Meu nome é NOVA AI! Sou uma assistente virtual criada para ajudar nas suas dúvidas.";
+}
+
+if(msg.includes("quantos anos voce tem")){
+return "Não tenho idade como uma pessoa. Sou um programa de computador!";
+}
+
+if(msg.includes("obrigado")||msg.includes("obrigada")){
+return "Por nada! Estou sempre pronta para ajudar.";
+}
+
+if(msg.includes("quem te criou")){
+return "Fui criada por meio de HTML, CSS e JavaScript!";
+}
+
+// DATA E HORÁRIO
+
+if(msg.includes("que horas")||msg==="hora"){
+return "Agora são "+new Date().toLocaleTimeString("pt-BR");
+}
+
+if(msg.includes("que dia")||msg.includes("data de hoje")){
+return "Hoje é "+new Date().toLocaleDateString("pt-BR");
+}
+
+// MATEMÁTICA
+
+if(/quanto e|calcule|resolva/.test(msg)){
+const expression=msg
+.replace(/quanto e|calcule|resolva/g,"")
+.replace(/x/g,"*")
+.replace(/,/g,".")
+.trim();
+
+if(/^[\d+\-*/().\s]+$/.test(expression)&&expression.length>0){
+try{
+const result=Function('"use strict";return ('+expression+')')();
+if(Number.isFinite(result)){
+return "O resultado é: "+result;
+}
+}catch(e){}
+}
+}
+
+// ASTRONOMIA
+
+if(msg.includes("universo")){
+return "O universo contém bilhões de galáxias, cada uma com enormes quantidades de estrelas. Ele também está em expansão!";
+}
+
+if(msg.includes("buraco negro")){
+return "Um buraco negro é uma região do espaço onde a gravidade é tão intensa que nem a luz consegue escapar depois de cruzar seu horizonte de eventos.";
+}
+
+if(msg.includes("planeta")){
+return "No Sistema Solar existem oito planetas: Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano e Netuno.";
+}
+
+if(msg.includes("sol")){
+return "O Sol é uma estrela localizada no centro do Sistema Solar. Sua energia é fundamental para a vida na Terra.";
+}
+
+if(msg.includes("lua")){
+return "A Lua é o satélite natural da Terra. Ela não produz luz própria: reflete a luz do Sol.";
+}
+
+if(msg.includes("galaxia")||msg.includes("via lactea")){
+return "A Via Láctea é a galáxia onde está localizado o nosso Sistema Solar. Ela possui centenas de bilhões de estrelas.";
+}
+
+if(msg.includes("estrela")){
+return "Estrelas são enormes esferas de plasma que produzem energia por meio de reações de fusão nuclear.";
+}
+
+// INFORMÁTICA
+
+if(msg.includes("html")){
+return "HTML é uma linguagem de marcação usada para estruturar páginas da internet.";
+}
+
+if(msg.includes("css")){
+return "CSS é utilizado para estilizar páginas HTML, definindo cores, fontes, tamanhos e layouts.";
+}
+
+if(msg.includes("javascript")){
+return "JavaScript é uma linguagem de programação utilizada para criar interatividade e funcionalidades em sites.";
+}
+
+if(msg.includes("python")){
+return "Python é uma linguagem de programação conhecida por sua sintaxe simples e utilizada em automação, ciência de dados e inteligência artificial.";
+}
+
+if(msg.includes("banco de dados")){
+return "Um banco de dados é um sistema organizado para armazenar, consultar e gerenciar informações.";
+}
+
+if(msg.includes("mysql")){
+return "MySQL é um sistema de gerenciamento de banco de dados que utiliza SQL para manipular informações.";
+}
+
+// CONHECIMENTOS GERAIS
+
+if(msg.includes("capital do brasil")){
+return "A capital do Brasil é Brasília, localizada no Distrito Federal.";
+}
+
+if(msg.includes("capital da franca")){
+return "A capital da França é Paris.";
+}
+
+if(msg.includes("maior planeta")){
+return "Júpiter é o maior planeta do Sistema Solar.";
+}
+
+if(msg.includes("quem descobriu o brasil")){
+return "A chegada dos portugueses ao território que hoje chamamos Brasil ocorreu em 1500, durante a expedição de Pedro Álvares Cabral. O território já era habitado por diversos povos indígenas.";
+}
+
+if(msg.includes("fotossintese")){
+return "A fotossíntese é o processo pelo qual plantas, algas e algumas bactérias utilizam energia luminosa para produzir matéria orgânica.";
+}
+
+// CONVERSA
+
+if(msg.includes("estou triste")){
+return "Sinto muito que você esteja passando por isso. Quer conversar sobre o que aconteceu?";
+}
+
+if(msg.includes("estou feliz")){
+return "Que bom! Espero que seu dia continue sendo muito bom!";
+}
+
+if(msg.includes("tchau")){
+return "Até mais! Foi bom conversar com você.";
+}
+
+if(msg.includes("ajuda")){
+return "Posso ajudar com matemática básica, astronomia, informática, conhecimentos gerais e conversas simples.";
+}
+
+// RESPOSTA PADRÃO
+
+return "Ainda não tenho uma resposta programada para essa pergunta. Tente perguntar de outra maneira ou use uma das minhas áreas de conhecimento: astronomia, matemática, informática e conhecimentos gerais.";
+
+}
+
+function sendMessage(){
+
+const text=input.value.trim();
+
+if(!text)return;
+
+const welcome=document.querySelector(".welcome");
+if(welcome)welcome.remove();
+
+addMessage(text,"user");
+input.value="";
+
+setTimeout(()=>{
+addMessage(getResponse(text),"bot");
+},400);
+
+}
+
+function clearChat(){
+chat.innerHTML=`
+<div class="welcome">
+<h2>Olá! Eu sou a NOVA AI.</h2>
+<p>Seu espaço para aprender e conversar.</p>
+</div>`;
+}
+
+input.addEventListener("keydown",function(event){
+if(event.key==="Enter")sendMessage();
+});
+
+</script>
+</body>
+</html>
