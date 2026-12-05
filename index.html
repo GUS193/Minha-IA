@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #090b14;
+    color: white;
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.app {
+    width: 100%;
+    max-width: 850px;
+    height: 95vh;
+    background: #111522;
+    border: 1px solid #252c40;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+header {
+    padding: 20px;
+    background: #171d2d;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #252c40;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: #8b7cff;
+}
+
+.status {
+    color: #5ce6a0;
+    font-size: 12px;
+}
+
+#chat {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.message {
+    max-width: 80%;
+    padding: 13px 16px;
+    border-radius: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.bot {
+    background: #20283b;
+    align-self: flex-start;
+}
+
+.user {
+    background: #6555d9;
+    align-self: flex-end;
+}
+
+.welcome {
+    text-align: center;
+    margin: auto;
+    color: #aeb6ca;
+}
+
+.welcome h2 {
+    color: white;
+    margin-bottom: 10px;
+}
+
+footer {
+    padding: 15px;
+    background: #171d2d;
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+    background: #252d40;
+    border: none;
+    outline: none;
+    padding: 15px;
+    border-radius: 10px;
+    color: white;
+    font-size: 15px;
+    min-width: 0;
+}
+
+button {
+    border: none;
+    padding: 12px 18px;
+    border-radius: 10px;
+    background: #7565ef;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #8b7cff;
+}
+
+.clear {
+    background: #30394e;
+    font-size: 12px;
+}
+
+@media(max-width: 500px) {
+    .app {
+        height: 100vh;
+        border-radius: 0;
+    }
+
+    .message {
+        max-width: 90%;
+    }
+
+    header {
+        padding: 16px;
+    }
+
+    button {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+    <div class="logo">✦ NOVA AI</div>
+    <div>
+        <span class="status">● ONLINE</span>
+        <button class="clear" onclick="clearChat()">Limpar</button>
+    </div>
+</header>
+
+<div id="chat">
+    <div class="welcome">
+        <h2>Olá! Eu sou a NOVA AI.</h2>
+        <p>Como posso ajudar você hoje?</p>
+    </div>
+</div>
+
+<footer>
+    <input
+        type="text"
+        id="input"
+        placeholder="Digite sua mensagem..."
+        autocomplete="off"
+    >
+    <button onclick="sendMessage()">Enviar</button>
+</footer>
+
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+
+function addMessage(text, type) {
+    const message = document.createElement("div");
+    message.className = "message " + type;
+    message.textContent = text;
+    chat.appendChild(message);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function getResponse(text) {
+    const msg = text.toLowerCase();
+
+    if (msg.includes("oi") || msg.includes("olá")) {
+        return "Olá! É muito bom conversar com você. Como posso ajudar?";
+    }
+
+    if (msg.includes("nome")) {
+        return "Meu nome é NOVA AI! Sou sua assistente virtual.";
+    }
+
+    if (msg.includes("quem é você")) {
+        return "Sou a NOVA AI, uma assistente virtual criada para conversar e ajudar!";
+    }
+
+    if (msg.includes("hora")) {
+        return "A hora atual do seu dispositivo é " +
+        new Date().toLocaleTimeString("pt-BR") + ".";
+    }
+
+    if (msg.includes("data")) {
+        return "Hoje é " +
+        new Date().toLocaleDateString("pt-BR") + ".";
+    }
+
+    if (msg.includes("obrigado") || msg.includes("obrigada")) {
+        return "Por nada! Estou aqui para ajudar.";
+    }
+
+    if (msg.includes("tudo bem")) {
+        return "Tudo certo por aqui! E com você?";
+    }
+
+    if (msg.includes("astronomia") || msg.includes("espaço")) {
+        return "O universo é fascinante! Existem bilhões de galáxias no universo observável.";
+    }
+
+    if (msg.includes("tchau")) {
+        return "Até mais! Foi bom conversar com você.";
+    }
+
+    return "Ainda não sei responder isso. Minha versão atual possui respostas programadas!";
+}
+
+function sendMessage() {
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    const welcome = document.querySelector(".welcome");
+    if (welcome) welcome.remove();
+
+    addMessage(text, "user");
+    input.value = "";
+
+    setTimeout(() => {
+        addMessage(getResponse(text), "bot");
+    }, 500);
+}
+
+function clearChat() {
+    chat.innerHTML = `
+        <div class="welcome">
+            <h2>Olá! Eu sou a NOVA AI.</h2>
+            <p>Como posso ajudar você hoje?</p>
+        </div>
+    `;
+}
+
+input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+});
+</script>
+
+</body>
+</html>
